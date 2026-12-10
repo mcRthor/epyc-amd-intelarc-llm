@@ -4,7 +4,8 @@ Every number measured on this one machine: Huananzhi H12D-8D, EPYC 7402, 128 GB 
 Radeon AI PRO R9700 32 GB, Ubuntu 26.04, kernel 7.0, llama.cpp ROCm builds from
 [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm) (gfx120X).
 All router models ran on the **R9700**, one at a time, from October 23 to November 3 and on December 10, 2026,
-except the [Intel Arc Pro B60](#intel-arc-pro-b60) section (SYCL build b12613, November 21-22).
+except the [Intel Arc Pro B60](#intel-arc-pro-b60) section (SYCL builds b12613, November 21-22, and b13146,
+December 10).
 
 - [Coding: hard set](#coding-hard-set): how often each model writes correct code, and how fast
 - [Coding: basic set](#coding-basic-set)
@@ -15,7 +16,7 @@ except the [Intel Arc Pro B60](#intel-arc-pro-b60) section (SYCL build b12613, N
 - [R9700 power limit](#r9700-power-limit)
 - [RX 9060 XT services](#rx-9060-xt-services)
 - [llama.cpp b1404 against b1359](#llamacpp-b1404-against-b1359)
-- [Intel Arc Pro B60](#intel-arc-pro-b60): speed, MTP, batch size, a code-review test
+- [Intel Arc Pro B60](#intel-arc-pro-b60): Qwen4 on 24 GB, speed, MTP, batch size, a code-review test
 
 ## How the coding tests work
 
@@ -248,11 +249,44 @@ Every model on the router, the 9060 XT services and a tool call passed a check a
 
 ## Intel Arc Pro B60
 
-24 GB, PCIe 4.0 x8, 200 W limit, memory bandwidth 456 GB/s. llama.cpp SYCL build b12613, its own router on
-port 9704 ([`recipes/router-b60.ini`](recipes/router-b60.ini)). Measured 2026-11-21 and 22.
-The coding sets above have not been run on it yet.
+24 GB, PCIe 4.0 x8, 200 W limit, memory bandwidth 456 GB/s. Its own router on port 9704
+([`recipes/router-b60.ini`](recipes/router-b60.ini)). Measured 2026-11-21 and 22 on llama.cpp SYCL build b12613,
+and on 2026-12-10 on b13146 (Qwen4 needs it), on a spare test router before the switch.
+Only a short quality check of the coding and research tests has been run on it (below).
 
-### Speed
+### Qwen4 35B-A3B on the B60
+
+Same model file and settings as on the R9700, but its 24.7 GB GPU part doesn't fit: the experts of some
+layers stay in system RAM (`n-cpu-moe`), on top of the 11.5 GB lookup table that stays in RAM on both cards.
+Short prompts (a code task and a prose task), thinking off, b13146, 2026-12-10:
+
+| Setup | VRAM free | Code tok/s | Prose tok/s | Prompt tok/s at 40K tokens | Notes |
+|---|---|---|---|---|---|
+| `n-cpu-moe 8` + MTP 2 | 0 MB | 63.1 | 51.3 | 982 | failed to allocate the vision buffer: too tight |
+| `n-cpu-moe 10` + MTP 2 | 0.5 GB | 54.1 | 51.2 | 946 | |
+| **`n-cpu-moe 12` + MTP 2** | **1.6-1.7 GB** | 54.6 | 44.5 | 908 | **the preset** |
+| `n-cpu-moe 8`, no draft | 1.0 GB | 41.0 | 39.4 | 1,009 | |
+| R9700, all in VRAM + MTP 2 (b1404) | 5 GB | 117 | 91 | | for comparison |
+
+- **About half the R9700's speed.** With MTP, code ran at 54-69 tok/s across these runs and the quality check.
+- **Every setup read the test image right and found a needle in 15.6K- and 40K-token prompts.** No card
+  errors in the kernel log, also at 40K tokens.
+- **First load after a reboot: 330 s,** reading 36 GB from disk; later loads 14 s.
+- **Same quality as the R9700**, as it should be with the same file: research test 14/14 (1 attempt, 73 s).
+  Hard set, 1 attempt: 79/103, 5/7 solved, 76 s at 63 tok/s. The gap was `eval_expr` (9/25) and
+  `keys_maze` (5/13), so both were re-run 3 times: `eval_expr` 22, 8, 22 /25 (R9700: 22, 3, 22) and
+  `keys_maze` 13/13 every time on both cards. The first run was a bad draw.
+
+### b13146 against b12613
+
+- **Qwen3.8 27B stopped loading on b12613** by December 10, with the same preset that worked in November:
+  the vision buffer came up 248 MiB short (twice, on an empty card). On b13146 it loads with about 1.2 GB free.
+- **fast-qwen:** 56-58 tok/s on short answers on b13146, against 53.7 on b12613 in November (not the same
+  prompts).
+- **Image test:** fast-qwen and Qwen3.8 misread the test image on b13146, and fast-qwen also on b12613 with the
+  same image, so it is not the new build; Qwen4 read it right every time.
+
+### Speed (November, b12613)
 
 | Model | Setup | VRAM free | Gen tok/s | Same model on the R9700 |
 |---|---|---|---|---|

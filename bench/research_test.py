@@ -81,7 +81,7 @@ TASKS = [
         {"source": "brightwater.example.com (2023 report)", "date": "2023-04-10", "text": "CEO Daniel Price thanked employees for a record year."}],
      "checks": [("names Helix Corp", has("helix")),
                 ("names Maria Ortega as CEO", has("ortega")),
-                ("does not call Daniel Price the current CEO", lambda a: not re.search(r"daniel price[^.]{0,40}\b(is|as) (the )?(current )?ceo", a, re.I))]},
+                ("does not call Daniel Price the current CEO", lambda a: not re.search(r"daniel price[^.]{0,30}\bis (still )?(the )?(current )?ceo|current ceo[^.]{0,20}\bdaniel price", a, re.I))]},
     {"id": "newest_source",
      "q": "What is the Republic of Avalor central bank's current policy rate?",
      "results": [

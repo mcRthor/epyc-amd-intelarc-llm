@@ -3,7 +3,7 @@
 #
 # Same idea as start-router.sh, but with llama.cpp's SYCL build (Intel oneAPI, Level Zero) instead of ROCm:
 # ROCm only drives AMD cards. Presets in router-b60.ini, one model loaded at a time.
-# The model names match router.ini on 9700, so a client picks the card by port.
+# Models on both routers have the same names as in router.ini on 9700, so a client picks the card by port.
 # Used by the locai-b60 systemd service, but you can run it by hand too:  ./start-b60.sh
 # Defaults (override with environment variables, or in ~/locai/llama/b60.env for the service):
 #   B60_HOST=0.0.0.0
@@ -12,7 +12,8 @@
 #   B60_MODELS_MAX=1
 #   B60_PRESET=~/locai/models/router-b60.ini
 #   B60_KEY_FILE=~/locai/llama/api-key.txt
-#   LLAMA_SYCL_BIN=~/locai/llama/sycl   folder with the SYCL llama-server (b12613 was used here)
+#   LLAMA_SYCL_BIN=~/locai/llama/sycl   folder with the SYCL llama-server (b13146 here since 2026-12-10;
+#                                       b12613 before, which can't load Qwen4)
 #   UMF_LIB=/opt/intel/oneapi/umf/latest/lib
 set -euo pipefail
 

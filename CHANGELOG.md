@@ -5,18 +5,22 @@
 - **Qwen4 35B-A3B** is the R9700 router's main model (`main-qwen4` in `recipes/router.ini`): MTP draft from
   the model file, its n-gram lookup table kept in system RAM. Hard set 271/309 in 151 s at 120 tok/s,
   research test 42/42, review test 18/19 with thinking on.
+- **Qwen4 on the B60 too**, as its default model (`recipes/router-b60.ini`): 12 layers' experts in system RAM,
+  about 55 tok/s on code, same quality as on the R9700 in a short check. fast-qwen now loads on demand there.
+- **SYCL b13146 on the B60** (was b12613, which can't load Qwen4 and no longer loaded Qwen3.8 27B).
 - **llama.cpp b1404** on the R9700 and the 9060 XT (was b1359; Qwen4 needs it). Glimmer and Bolt 7-14%
   faster on the same prompts.
 - `recipes/router.ini`: Qwen3.6 27B and Qwen3.8 27B taken off the R9700 router (Qwen3.8 stays on the B60),
   and Recursive Flint, Nemotron Super 49B and GLM-4.7-Flash (taken off on 2026-12-08); all five kept at the
   end, commented out.
-- `BENCHMARKS.md`: Qwen4 and fast-qwen on the hard set, the two Qwen 27Bs re-run (245 and 266, against
-  278 and 256 in October), Qwen4 speed and VRAM, new research test and R9700 review test sections, b1404 against b1359.
+- `BENCHMARKS.md`: Qwen4 on the B60 (fit, speed, quality check), b13146 against b12613; Qwen4 and fast-qwen on
+  the hard set, the two Qwen 27Bs re-run (245 and 266, against 278 and 256 in October), Qwen4 speed and VRAM,
+  new research test and R9700 review test sections, b1404 against b1359.
 - `bench/research_test.py` (new): can a model research with a search tool and stick to the sources?
 - `bench/review_test.py`: the default writer is `main-qwen4` (was `research-qwen3.6`, no longer on the router);
   usage examples in `code_test.py` and `review_eval.py` name the current models.
 - README, `docs/HARDWARE.md`, `docs/LESSONS.md`, `recipes/README.md`, `recipes/router-b60.ini`: the new
-  lineup and build; only fast-qwen is on both routers now.
+  lineup and builds; main-qwen4 and fast-qwen are on both routers, review-qwen3.8 only on the B60.
 
 ## v0.2 (2026-11-22)
 

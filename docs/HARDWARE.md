@@ -73,7 +73,7 @@ Fill all 8 slots: every empty channel cuts bandwidth by an eighth.
 | Kernel | 7.0.0 (in-tree `amdgpu`) |
 | ROCm (system, for `amd-smi`) | 10.1.0 |
 | llama.cpp | ROCm builds b1350, b1359, and b1404 since 2026-12-10, from [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm) (`gfx120X`); they bundle their own ROCm libraries (b1404: ROCm 10.4.0a20261210) |
-| B60 | in-tree `xe` driver; llama.cpp SYCL build b12613; Intel oneAPI runtime 2026.2 packages plus `intel-oneapi-umf-1.2` |
+| B60 | in-tree `xe` driver; llama.cpp SYCL build b12613, b13146 since 2026-12-10; Intel oneAPI runtime 2026.2 packages plus `intel-oneapi-umf-1.2` |
 
 ## Quirks seen
 
@@ -91,7 +91,9 @@ Fill all 8 slots: every empty channel cuts bandwidth by an eighth.
   fine at 44K tokens. Gemma stays on the R9700.
 - **B60: without `libumf.so.1`** (package `intel-oneapi-umf-1.2`) the SYCL build quietly falls back to the
   slower OpenCL path. `start-b60.sh` refuses to start without it.
-- **B60: no flash attention** on this SYCL build; llama.cpp turns it off by itself.
+- **B60: no flash attention** on the SYCL builds used here; llama.cpp turns it off by itself.
+- **B60: SYCL b12613 can't load Qwen4** (no qwen4 tokenizer), and by 2026-12-10 it could no longer load
+  Qwen3.8 27B either (vision buffer 248 MiB short, with the preset that worked in November). b13146 loads both.
 - **Router mode:** never send a request that names a model (`/slots?model=X`, chat requests) just to check
   on it: the router loads that model. Read a loaded model's state from its own child process port instead.
 

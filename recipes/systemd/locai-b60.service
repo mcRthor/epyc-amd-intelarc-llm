@@ -1,5 +1,5 @@
 [Unit]
-Description=locai llama-server router on the Intel Arc Pro B60 (port 9704)
+Description=locai llama-server router on the Intel Arc Pro B60 (port 9704; main-qwen4 at start)
 After=network-online.target
 Wants=network-online.target
 

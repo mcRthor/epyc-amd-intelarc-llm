@@ -21,7 +21,7 @@ Working configs, measured numbers and the quirks of this board, all from one mac
 | Storage | Acer Predator GM9 1 TB NVMe (PCIe 5.0 drive, runs at Gen4 here) |
 | PSU | ASRock Phantom Gaming PG-1600G, 1600 W, ATX 3.1 |
 | Case | open-air stackable test bench |
-| Software | Ubuntu 26.04.1, kernel 7.0, llama.cpp ROCm (gfx120X) b1404; SYCL b12613 on the B60 |
+| Software | Ubuntu 26.04.1, kernel 7.0, llama.cpp ROCm (gfx120X) b1404; SYCL b13146 on the B60 |
 
 Each GPU has its own PCIe 4.0 link to the CPU at the card's full width: x16 for the Radeons, x8 for the B60.
 Details, PCIe map and quirks: [docs/HARDWARE.md](docs/HARDWARE.md).
@@ -31,9 +31,10 @@ Details, PCIe map and quirks: [docs/HARDWARE.md](docs/HARDWARE.md).
 - **R9700 (32 GB):** one llama.cpp router on port 9700 with five models (30-74B), one loaded at a time,
   swapped on demand by model name. Since 2026-12-10 the main model is Qwen4 35B-A3B (about 120 tok/s on code).
 - **RX 9060 XT (16 GB):** three small always-on servers: a 9B chat model, an embedding model and a reranker.
-- **Arc Pro B60 (24 GB):** a second router on port 9704: Qwen3.6 35B-A3B (loaded at start, 54 tok/s; also
-  on the R9700 under the same name, so a client picks the card by port) and Qwen3.8 27B as code reviewer
-  (29 tok/s with its built-in MTP draft; only on the B60 since 2026-12-10).
+- **Arc Pro B60 (24 GB):** a second router on port 9704: Qwen4 35B-A3B (loaded at start, about 55 tok/s
+  with part of its experts in system RAM) and Qwen3.6 35B-A3B, both also on the R9700 under the same names,
+  so a client picks the card by port; and Qwen3.8 27B as code reviewer (29 tok/s with its built-in MTP draft;
+  only on the B60 since 2026-12-10).
 
 Scripts, presets and systemd units: [recipes/](recipes/).
 
@@ -62,8 +63,9 @@ The Qwen 27B rows are from October 23; re-run on December 10 (newer llama.cpp bu
 - **Qwen4 35B-A3B** took the hard set in 151 s (the 27Bs: 504-758 s), scored 42/42 on a research test with a
   search tool, and as a reviewer caught 7/7 bugs with no false alarms when allowed to think.
 - **llama.cpp b1404** made Glimmer and Bolt 7-14% faster than b1359.
-- **Arc Pro B60:** Qwen3.6 35B-A3B at 53.7 tok/s (R9700: 65). As a code reviewer, Qwen3.8 27B flagged all
-  12 buggy samples out of 25, at 29.4 tok/s with MTP against 15.7 without.
+- **Arc Pro B60:** Qwen4 35B-A3B at about 55 tok/s on code with 12 layers' experts in RAM (R9700: 117),
+  same results as the R9700 on a quality check. Qwen3.6 35B-A3B at 53.7 tok/s (R9700: 65). As a code
+  reviewer, Qwen3.8 27B flagged all 12 buggy samples out of 25, at 29.4 tok/s with MTP against 15.7 without.
 
 Full tables, method and caveats: **[BENCHMARKS.md](BENCHMARKS.md)**.
 

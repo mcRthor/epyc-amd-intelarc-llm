@@ -64,17 +64,19 @@ sudo systemctl enable --now locai-router locai-quick locai-embed locai-rerank
 ## Arc Pro B60 router
 
 ROCm only drives AMD cards, so the B60 runs its own router on llama.cpp's **SYCL** build (Intel oneAPI,
-Level Zero), with the same API key as the R9700 router. fast-qwen is on both under the same name, so the
-port picks the card; the B60 is also where Qwen3.8 27B (`review-qwen3.8`) runs, since 2026-12-10 only there.
+Level Zero), with the same API key as the R9700 router. main-qwen4 and fast-qwen are on both under the same
+names, so the port picks the card; Qwen3.8 27B (`review-qwen3.8`) runs only on the B60 since 2026-12-10.
 SYCL was faster than llama.cpp's Vulkan build here, supports MTP, and reports the card's whole 24 GB
 (Vulkan reported about 22 GB).
 
 1. **Runtime:** Intel's oneAPI runtime packages (`intel-oneapi-runtime-*`, 2026.2 here) and
    `intel-oneapi-umf-1.2`. Without `libumf.so.1` the SYCL build quietly uses the slower OpenCL path.
-2. **llama.cpp:** a SYCL build (b12613 here), unpacked into `~/locai/llama/sycl/`. Check the card shows up
-   with its free memory: `~/locai/llama/sycl/llama-server --list-devices`.
+2. **llama.cpp:** a SYCL build (b13146 here; Qwen4 needs it, b12613 can't load it), unpacked into
+   `~/locai/llama/sycl/`. Check the card shows up with its free memory:
+   `~/locai/llama/sycl/llama-server --list-devices`.
 3. **Presets:** [`router-b60.ini`](router-b60.ini) into `~/locai/models/`. Every model must fit in about
-   24 GB with its context; fast-qwen only fits with 4 layers' experts in RAM (`n-cpu-moe = 4`).
+   24 GB with its context; main-qwen4 only fits with 12 layers' experts in RAM (`n-cpu-moe = 12`), fast-qwen
+   with 4.
 4. **Service:** the user that runs it needs access to `/dev/dri` (the `render` group), as for the Radeons.
 
 ```bash
