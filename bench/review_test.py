@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """review_test.py - can the models review code? One model writes, every model reviews.
 
-1. The writer model (default research-qwen3.6) writes code for each task in code_test.py.
+1. The writer model (default main-qwen4; research-qwen3.6 until 2026-12-10) writes code for each task in code_test.py.
 2. The hidden checks run on that code (sandboxed), so the true answer is known: PASS or FAIL.
 3. Every reviewer model (the writer too) gets the task and the code, but not the tests, and must
    end its reply with "VERDICT: PASS" or "VERDICT: FAIL".
 4. Each verdict is scored against the true answer: bugs caught, false alarms, accuracy.
 
 Usage:
-  python3 review_test.py                                    # writer research-qwen3.6, every router model reviews
+  python3 review_test.py                                    # writer main-qwen4, every router model reviews
   python3 review_test.py --seeded                           # also review one planted-bug version of each task
-  python3 review_test.py --writer fast-qwen --reviewers review-qwen3.8,research-qwen3.6
+  python3 review_test.py --writer fast-qwen --reviewers main-qwen4,fast-qwen
   python3 review_test.py --from-results code_test_X.json --writer agent-glimmer   # reuse saved code, skip writing
   python3 review_test.py --thinking                         # let reviewers think first (slower, often better)
   python3 review_test.py --check-seeded                     # confirm every planted bug fails the hidden checks
@@ -119,7 +119,7 @@ def main():
     ap = argparse.ArgumentParser(description="One model writes code, every model reviews it")
     ap.add_argument("--url", default="http://localhost:9700")
     ap.add_argument("--key-file", default=os.path.expanduser("~/locai/llama/api-key.txt"))
-    ap.add_argument("--writer", default="research-qwen3.6")
+    ap.add_argument("--writer", default="main-qwen4")
     ap.add_argument("--reviewers", default="", help="comma-separated; default: every model the router lists except quick")
     ap.add_argument("--set", default="basic", choices=["basic", "hard", "all"], help="task set from code_test.py (default: basic)")
     ap.add_argument("--tasks", default="", help="comma-separated task names; default: all in the set")

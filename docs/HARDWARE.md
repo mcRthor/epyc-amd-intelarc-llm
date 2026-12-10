@@ -72,7 +72,7 @@ Fill all 8 slots: every empty channel cuts bandwidth by an eighth.
 | OS | Ubuntu 26.04.1 LTS |
 | Kernel | 7.0.0 (in-tree `amdgpu`) |
 | ROCm (system, for `amd-smi`) | 10.1.0 |
-| llama.cpp | ROCm builds b1350, then b1359, from [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm) (`gfx120X`); they bundle their own ROCm libraries |
+| llama.cpp | ROCm builds b1350, b1359, and b1404 since 2026-12-10, from [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm) (`gfx120X`); they bundle their own ROCm libraries (b1404: ROCm 10.4.0a20261210) |
 | B60 | in-tree `xe` driver; llama.cpp SYCL build b12613; Intel oneAPI runtime 2026.2 packages plus `intel-oneapi-umf-1.2` |
 
 ## Quirks seen
@@ -84,6 +84,7 @@ Fill all 8 slots: every empty channel cuts bandwidth by an eighth.
 - **The 9060 XT's fans stop at idle** (zero-RPM mode), so it idles a few degrees warmer than the R9700,
   whose blower never stops. Not a fault.
 - **llama.cpp b1350 can't load Recursive Flint** (unknown architecture); b1359 can.
+- **llama.cpp b1359 can't load Qwen4** (it lacks the qwen4 tokenizer); b1404 can.
 - **B60: Gemma 4 31B crashed the card** every time its context passed about 10-12K tokens (SYCL build b12613),
   even with 900 MB free: `xe 0000:c6:00.0: [drm] VM worker error: -12` in the kernel log and
   `UR_RESULT_ERROR_DEVICE_LOST` in llama-server. The card recovered by itself each time; the Qwen models run

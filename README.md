@@ -21,19 +21,19 @@ Working configs, measured numbers and the quirks of this board, all from one mac
 | Storage | Acer Predator GM9 1 TB NVMe (PCIe 5.0 drive, runs at Gen4 here) |
 | PSU | ASRock Phantom Gaming PG-1600G, 1600 W, ATX 3.1 |
 | Case | open-air stackable test bench |
-| Software | Ubuntu 26.04.1, kernel 7.0, llama.cpp ROCm (gfx120X) b1359; SYCL b12613 on the B60 |
+| Software | Ubuntu 26.04.1, kernel 7.0, llama.cpp ROCm (gfx120X) b1404; SYCL b12613 on the B60 |
 
 Each GPU has its own PCIe 4.0 link to the CPU at the card's full width: x16 for the Radeons, x8 for the B60.
 Details, PCIe map and quirks: [docs/HARDWARE.md](docs/HARDWARE.md).
 
 ## What runs where
 
-- **R9700 (32 GB):** one llama.cpp router on port 9700 with nine models (27-74B), one loaded at a time,
-  swapped on demand by model name.
+- **R9700 (32 GB):** one llama.cpp router on port 9700 with five models (30-74B), one loaded at a time,
+  swapped on demand by model name. Since 2026-12-10 the main model is Qwen4 35B-A3B (about 120 tok/s on code).
 - **RX 9060 XT (16 GB):** three small always-on servers: a 9B chat model, an embedding model and a reranker.
-- **Arc Pro B60 (24 GB):** a second router on port 9704 with two of the same models: Qwen3.6 35B-A3B
-  (loaded at start, 54 tok/s) and Qwen3.8 27B as code reviewer (29 tok/s with its built-in MTP draft).
-  A client picks the card by port.
+- **Arc Pro B60 (24 GB):** a second router on port 9704: Qwen3.6 35B-A3B (loaded at start, 54 tok/s; also
+  on the R9700 under the same name, so a client picks the card by port) and Qwen3.8 27B as code reviewer
+  (29 tok/s with its built-in MTP draft; only on the B60 since 2026-12-10).
 
 Scripts, presets and systemd units: [recipes/](recipes/).
 
@@ -46,16 +46,22 @@ Hard coding set: 7 Python tasks × 3 attempts, 309 hidden checks, run in a sandb
 | Meta Muse-Glimmer 30B | UD-Q4_K_XL | 302/309 (97.7%) | 19/21 | 31.7 (62 with DFlash) |
 | Recursive Flint 40B-A2.5B | UD-Q4_K_XL | 299/309 (96.8%) | 19/21 | 73.7 |
 | Qwen3.6 27B | UD-Q4_K_XL | 278/309 (90.0%) | 14/21 | 27.8 |
+| **Qwen4 35B-A3B** + MTP (12-10) | UD-Q4_K_XL | 271/309 (87.7%) | 15/21 | 119.7 |
+| Qwen3.6 35B-A3B (12-10) | UD-Q4_K_XL | 269/309 (87.1%) | 12/21 | 76.7 |
 | Nemotron 3.5 Bolt 74B-A9B "24GB" + DFlash | NVIDIA 2-bit | 259/309 (83.8%) | 19/21 | 100.2 |
 | Qwen3.8 27B | UD-Q4_K_XL | 256/309 (82.8%) | 15/21 | 27.9 |
 | Nemotron 3.5 Lightning 30B-A3B | UD-Q4_K_XL | 178/309 (57.6%) | 5/21 | 107.2 |
 
-Also measured:
+The Qwen 27B rows are from October 23; re-run on December 10 they scored 245 (Qwen3.6) and 266 (Qwen3.8),
+so a run can move by about 10%. Also measured:
 
 - **DFlash speculative decoding** doubles Glimmer's speed (31 → 60 tok/s), at the cost of longer answers
   that now and then don't finish.
 - **R9700 at 250 W instead of 300 W:** −3.5% prompt speed, −1% generation, peak junction 6 °C lower.
 - **120B MoE models** run with experts in system RAM at 6-13 tok/s.
+- **Qwen4 35B-A3B** took the hard set in 151 s (the 27Bs: 504-758 s), scored 42/42 on a research test with a
+  search tool, and as a reviewer caught 7/7 bugs with no false alarms when allowed to think.
+- **llama.cpp b1404** made Glimmer and Bolt 7-14% faster than b1359.
 - **Arc Pro B60:** Qwen3.6 35B-A3B at 53.7 tok/s (R9700: 65). As a code reviewer, Qwen3.8 27B flagged all
   12 buggy samples out of 25, at 29.4 tok/s with MTP against 15.7 without.
 
@@ -71,6 +77,7 @@ Full tables, method and caveats: **[BENCHMARKS.md](BENCHMARKS.md)**.
 | [`recipes/`](recipes/) | llama.cpp router presets (R9700 and B60), start scripts, systemd units, R9700 power cap |
 | [`bench/code_test.py`](bench/code_test.py) | the coding benchmark (Python stdlib only) |
 | [`bench/review_eval.py`](bench/review_eval.py), [`review_test.py`](bench/review_test.py) | the code review test: can a model spot buggy code? ([samples](bench/review_samples.json)) |
+| [`bench/research_test.py`](bench/research_test.py) | the research test: search with a tool, stick to the sources, don't invent |
 | [`scripts/report.sh`](scripts/report.sh) | prints a rig report for a machine with AMD and Intel GPUs |
 
 ## Run the benchmark on your machine
@@ -81,13 +88,14 @@ python3 bench/code_test.py --url http://localhost:8080 --key-file ~/key.txt \
         --models <your-model> --set hard --repeat 3 --thinking --max-tokens 32000
 python3 bench/review_eval.py --check                       # check the 25 review samples
 python3 bench/review_eval.py --url http://localhost:8080 --key-file ~/key.txt --model <your-model> --out review.json
+python3 bench/research_test.py --url http://localhost:8080 --key-file ~/key.txt --models <your-model>
 bash scripts/report.sh > my-rig.md                         # hardware and software summary
 ```
 
-Both tests run model-written code with no network through `unshare -rn`, as your own user (never with sudo:
-the code would run as root). If every check fails with `unshare: write failed /proc/self/uid_map: Operation not
-permitted`, the system blocks unprivileged user namespaces. Ubuntu does by default; allow them for the run and
-switch the protection back on afterwards:
+The coding and review tests run model-written code with no network through `unshare -rn`, as your own user
+(never with sudo: the code would run as root). If every check fails with `unshare: write failed
+/proc/self/uid_map: Operation not permitted`, the system blocks unprivileged user namespaces. Ubuntu does by
+default; allow them for the run and switch the protection back on afterwards:
 
 ```bash
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0

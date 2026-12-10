@@ -6,7 +6,7 @@ runs it against hidden checks in a sandbox, and prints a score table.
 
 Usage:
   python3 code_test.py                                     # all models the router lists (except quick)
-  python3 code_test.py --models research-qwen3.6,fast-qwen # only these, in this order
+  python3 code_test.py --models main-qwen4,fast-qwen       # only these, in this order
   python3 code_test.py --thinking                          # let the models think first (slower, often better)
   python3 code_test.py --tasks roman,lru_cache             # only some tasks (names: --list-tasks)
   python3 code_test.py --set hard --repeat 3               # the 7 harder tasks, 3 attempts each (--set all: both)

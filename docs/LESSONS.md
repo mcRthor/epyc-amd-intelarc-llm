@@ -81,12 +81,16 @@ Covered in [HARDWARE.md](HARDWARE.md); the short version:
   0/25. Ornith 122B, with one attempt per task, scored 117/170 with chat sampling and 159/170 with coding
   sampling, but 122/170 in another run with the same coding sampling: luck moved the score as much as the
   settings did. The hard set uses 3 attempts per task.
+- **Re-run the old models next to a new one.** On the same day as Qwen4, Qwen3.6 27B scored 245/309 against
+  278 seven weeks earlier, and Qwen3.8 27B 266 against 256: a whole run moved by 10% either way, more than
+  some gaps between models. Compare models measured together, not against an old table.
 - **Separate "cut off" from "wrong".** An answer that hits the token limit scores 0 for a different reason
   than a wrong answer, and the fix is different (a larger limit or a reasoning budget).
 - **A shorter answer isn't a cheaper review.** Asking reviewers for a verdict only made them much
   faster but dropped Qwen3.8 from 23/25 to 18/25 and Qwen3.6 from 23/25 to 14/25.
 - **Thinking is not always better.** On the basic set Qwen3.8 27B scored 67/67 with thinking off and 53/67
-  with it on, taking 15 times as long.
+  with it on, taking 15 times as long. But it depends on the job: as a reviewer Qwen4 went from 16/19 with
+  thinking off to 18/19 (every bug, no false alarms) with it on.
 - **Check the model card's sampling for the job.** Some cards give separate settings for chat and for code
   (Ornith's: presence penalty 1.5 for chat, 0 for code). A preset can hold only one set; send the other
   per request (`temperature`, `presence_penalty`), and note in the benchmark which one was used.

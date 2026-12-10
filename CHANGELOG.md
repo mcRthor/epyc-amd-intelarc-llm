@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3 (2026-12-10)
+
+- **Qwen4 35B-A3B** is the R9700 router's main model (`main-qwen4` in `recipes/router.ini`): MTP draft from
+  the model file, its n-gram lookup table kept in system RAM. Hard set 271/309 in 151 s at 120 tok/s,
+  research test 42/42, review test 18/19 with thinking on.
+- **llama.cpp b1404** on the R9700 and the 9060 XT (was b1359; Qwen4 needs it). Glimmer and Bolt 7-14%
+  faster on the same prompts.
+- `recipes/router.ini`: Qwen3.6 27B and Qwen3.8 27B taken off the R9700 router (Qwen3.8 stays on the B60),
+  and Recursive Flint, Nemotron Super 49B and GLM-4.7-Flash (taken off on 2026-12-08); all five kept at the
+  end, commented out.
+- `BENCHMARKS.md`: Qwen4 and fast-qwen on the hard set, the two Qwen 27Bs re-run (245 and 266; a run can move
+  by about 10%), Qwen4 speed and VRAM, new research test and R9700 review test sections, b1404 against b1359.
+- `bench/research_test.py` (new): can a model research with a search tool and stick to the sources?
+- `bench/review_test.py`: the default writer is `main-qwen4` (was `research-qwen3.6`, no longer on the router);
+  usage examples in `code_test.py` and `review_eval.py` name the current models.
+- README, `docs/HARDWARE.md`, `docs/LESSONS.md`, `recipes/README.md`, `recipes/router-b60.ini`: the new
+  lineup and build; only fast-qwen is on both routers now.
+
 ## v0.2 (2026-11-22)
 
 - **Intel Arc Pro B60 24 GB** added (2026-11-21) as a third card, on PCIe 4.0 x8. It runs a second llama.cpp

@@ -30,7 +30,7 @@ The scripts expect this layout (change the paths at the top of each script and i
 ```
 
 1. **llama.cpp:** download a `ubuntu-rocm-gfx120X-x64` release from
-   [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm/releases) (b1359 or newer)
+   [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm/releases) (b1404 or newer: `main-qwen4` needs it; b1404 is what runs here)
    and unzip it into `~/locai/llama/bin/`. It bundles its own ROCm libraries; the scripts set
    `LD_LIBRARY_PATH` to that folder.
 2. **API key:** `openssl rand -hex 32 > ~/locai/llama/api-key.txt && chmod 600 ~/locai/llama/api-key.txt`
@@ -64,7 +64,8 @@ sudo systemctl enable --now locai-router locai-quick locai-embed locai-rerank
 ## Arc Pro B60 router
 
 ROCm only drives AMD cards, so the B60 runs its own router on llama.cpp's **SYCL** build (Intel oneAPI,
-Level Zero), with the same model names and API key as the R9700 router; the port picks the card.
+Level Zero), with the same API key as the R9700 router. fast-qwen is on both under the same name, so the
+port picks the card; the B60 is also where Qwen3.8 27B (`review-qwen3.8`) runs, since 2026-12-10 only there.
 SYCL was faster than llama.cpp's Vulkan build here, supports MTP, and reports the card's whole 24 GB
 (Vulkan reported about 22 GB).
 

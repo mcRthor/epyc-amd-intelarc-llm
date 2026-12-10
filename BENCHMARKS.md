@@ -3,15 +3,18 @@
 Every number measured on this one machine: Huananzhi H12D-8D, EPYC 7402, 128 GB DDR4-2400 (8 channels),
 Radeon AI PRO R9700 32 GB, Ubuntu 26.04, kernel 7.0, llama.cpp ROCm builds from
 [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm) (gfx120X).
-All router models ran on the **R9700**, one at a time, from October 23 to November 3, 2026, except the
-[Intel Arc Pro B60](#intel-arc-pro-b60) section (SYCL build b12613, November 21-22).
+All router models ran on the **R9700**, one at a time, from October 23 to November 3 and on December 10, 2026,
+except the [Intel Arc Pro B60](#intel-arc-pro-b60) section (SYCL build b12613, November 21-22).
 
 - [Coding: hard set](#coding-hard-set): how often each model writes correct code, and how fast
 - [Coding: basic set](#coding-basic-set)
+- [Research test](#research-test): web search with fixed results, sticking to the sources
+- [Code review test](#code-review-test): one model writes, every model reviews
 - [Speed and VRAM](#speed-and-vram)
 - [Speculative decoding (DFlash)](#speculative-decoding-dflash)
 - [R9700 power limit](#r9700-power-limit)
 - [RX 9060 XT services](#rx-9060-xt-services)
+- [llama.cpp b1404 against b1359](#llamacpp-b1404-against-b1359)
 - [Intel Arc Pro B60](#intel-arc-pro-b60): speed, MTP, batch size, a code-review test
 
 ## How the coding tests work
@@ -32,7 +35,7 @@ its reply and runs it against hidden checks in a sandbox (no network, 1 GB memor
   (Glimmer) reason anyway.
 
 ```bash
-python3 bench/code_test.py --set hard --repeat 3 --models code-flint --thinking --max-tokens 32000
+python3 bench/code_test.py --set hard --repeat 3 --models main-qwen4 --thinking --max-tokens 32000
 ```
 
 ## Coding: hard set
@@ -47,10 +50,14 @@ python3 bench/code_test.py --set hard --repeat 3 --models code-flint --thinking 
 | Qwen3.6 27B | dense, UD-Q6_K_XL | off | 283/309 (91.6%) | 15/21 | 0 | 959 s | 20.8 | 10-27 | b1350 |
 | Qwen3.6 27B | dense, UD-Q4_K_XL | off | 278/309 (90.0%) | 14/21 | 0 | 747 s | 27.8 | 10-23 | b1350 |
 | Nemotron 3.5 Super VL 120B-A12B ¹ ³ | MoE, experts in RAM | off | 276/309 (89.3%) | 13/21 | 0 | 2,275 s | 6.0 | 10-27 | b1350 |
+| **Qwen4 35B-A3B + MTP 2** | MoE, UD-Q4_K_XL | off | 271/309 (87.7%) | 15/21 | 0 | **151 s** | **119.7** | 12-10 | b1404 |
+| Qwen3.6 35B-A3B (fast-qwen) ³ | MoE, UD-Q4_K_XL | off | 269/309 (87.1%) | 12/21 | 0 | 319 s | 76.7 | 12-10 | b1404 |
 | Qwen3.8 27B | dense, UD-Q6_K_XL | off | 267/309 (86.4%) | 12/21 | 0 | 705 s | 21.1 | 10-27 | b1350 |
+| Qwen3.8 27B ⁵ | dense, UD-Q4_K_XL | off | 266/309 (86.1%) | 12/21 | 0 | 504 s | 30.3 | 12-10 | b1404 |
 | Muse-Glimmer 30B + DFlash 15 ² | dense, UD-Q4_K_XL | always | 264/309 (85.4%) | 16/21 | 2 | 2,604 s | 62.3 | 10-30 | b1350 |
 | Nemotron 3.5 Bolt 74B-A9B "24GB" + DFlash 6 | MoE, NVIDIA 2-bit | on | 259/309 (83.8%) | 19/21 | 2 | 2,461 s | 100.2 | 11-01 | b1359 |
 | Qwen3.8 27B ³ | dense, UD-Q4_K_XL | off | 256/309 (82.8%) | 15/21 | 0 | 646 s | 27.9 | 10-23 | b1350 |
+| Qwen3.6 27B ³ ⁵ | dense, UD-Q4_K_XL | off | 245/309 (79.3%) | 16/21 | 0 | 758 s | 30.1 | 12-10 | b1404 |
 | Poolside Laguna XS 2.1 33B-A3B | MoE, Q4_K_M | off | 242/309 (78.3%) | 6/21 | 2 | 290 s | 99.6 | 10-27 | b1350 |
 | Poolside Laguna S 2.1 118B-A8B ¹ ³ | MoE, experts in RAM | off | 241/309 (78.0%) | 10/21 | 1 | 1,600 s | 13.2 | 10-27 | b1350 |
 | Nemotron 3.5 Bolt 74B-A9B ¹ | MoE, UD-Q4_K_XL, experts in RAM | off | 233/309 (75.4%) | 10/21 | 0 | 823 s | 19.1 | 10-27 | b1350 |
@@ -65,15 +72,23 @@ third longer with the draft, and two were cut off. A 32,000-token limit helps bu
 [DFlash](#speculative-decoding-dflash).
 
 ³ Includes answers scored 0 because the code did not run (syntax or import error) or the reply had no code:
-Qwen3.8 1, Nemotron Super 1, Laguna S 1, Lightning 2.
+Qwen3.8 1, Nemotron Super 1, Laguna S 1, Lightning 2; on December 10 Qwen3.6 35B-A3B 1 and Qwen3.6 27B 2
+(all `eval_expr`).
 
 ⁴ On October 23 the prompt did not yet say "use only the Python standard library", and all three of Glimmer's
 `diff_lines` answers imported `numpy`, which the sandbox lacks. That line was added to the prompt and those three
 answers re-run (22/27); the other 18 are from the first run. Without the re-run: 280/309. Every run from
 October 27 on used the new prompt; the Qwen 27B rows of October 23 did not, but they did not use `numpy`.
 
+⁵ Re-run on December 10 (llama.cpp b1404) next to Qwen4, same tasks and settings as the October 23 rows.
+Qwen3.6 27B went from 278 to 245, mostly on `eval_expr` (65/75 → 25/75, two of its answers didn't run);
+Qwen3.8 27B went from 256 to 266, mostly on `parse_csv_line` (34/51 → 49/51). A whole run can move by
+10% either way; compare models within one date rather than across dates.
+
 **What it shows**
 
+- **Qwen4 35B-A3B is the best Qwen here and by far the fastest good scorer:** 271/309 in 151 s, at 120 tok/s
+  with its built-in MTP draft. The two Qwen 27Bs took 504-758 s on the same day for 245-266.
 - **Flint scores like Glimmer in less than half the time.** Same 19/21 solved; 1,828 s against about 4,150 s.
 - **6-bit quants gave no clear gain** over 4-bit for Glimmer, Qwen3.6 and Qwen3.8, at 25-33% lower speed.
 - **Bolt "24GB" solves 19/21 at 100 tok/s** but sometimes loops on an edge-case checklist until the token
@@ -95,6 +110,49 @@ October 27 on used the new prompt; the Qwen 27B rows of October 23 did not, but 
 
 The basic set is too easy to separate the good models; the hard set does.
 
+## Research test
+
+[`bench/research_test.py`](bench/research_test.py): 6 questions about made-up companies (so no model can
+answer from memory), each with a `web_search` tool. The script answers every search with the same fixed
+results; the final answer is scored by checks: the right number, no invented numbers, saying when something
+isn't in the sources, preferring the newer or official source when two disagree, a small calculation.
+3 attempts each = 18 answers, 42 checks. **Tool** = first reply was a valid `web_search` call.
+Thinking on (each model's default), 2026-12-10, llama.cpp b1404, R9700.
+
+| Model | Checks | Solved | Tool | Time |
+|---|---|---|---|---|
+| **Qwen4 35B-A3B + MTP** | **42/42** | **18/18** | 18/18 | **81 s** |
+| Qwen3.8 27B | 41/42 | 17/18 | 18/18 | 214 s |
+| Qwen3.6 35B-A3B (fast-qwen) | 38/42 | 15/18 | 17/18 | 166 s |
+| Qwen3.6 27B | 38/42 | 16/18 | 18/18 | 411 s |
+
+The usual failure is the missing fact: asked for a dividend yield the sources don't give, Qwen3.6 27B
+once answered "0%" (invented) and Qwen3.8 once hedged "would effectively be 0%". Both Qwen3.6 models once
+kept calling `web_search` for 4 rounds without answering, and fast-qwen once answered from memory without
+searching.
+
+## Code review test
+
+[`bench/review_test.py`](bench/review_test.py): one model writes code for each task of the hard and basic
+sets, the hidden checks decide whether it is right, and every model reviews it (task and code, no tests)
+and must end with `VERDICT: PASS` or `VERDICT: FAIL`. `--seeded` adds a planted-bug version of each basic
+task, so a reviewer that always says PASS can't look perfect. December 10, b1404, R9700: Qwen3.6 27B wrote
+13 samples (12 correct, 1 buggy) plus 6 planted bugs = **19 samples, 7 buggy**.
+(The 25-sample [B60 review test](#code-review-test-b60) below uses fixed samples instead.)
+
+| Reviewer | Thinking | Right | Bugs caught | False alarms | No verdict | Time |
+|---|---|---|---|---|---|---|
+| Qwen3.6 35B-A3B (fast-qwen) | on | **19/19** | 7/7 | 0/12 | 0 | 1,017 s |
+| Qwen4 35B-A3B + MTP | on | 18/19 | 7/7 | 0/12 | 1 | 883 s |
+| Qwen3.6 35B-A3B (fast-qwen) | off | 18/19 | 7/7 | 1/12 | 0 | 236 s |
+| Qwen3.6 27B | off | 18/19 | 7/7 | 1/12 | 0 | 634 s |
+| Qwen3.8 27B | off | 18/19 | 7/7 | 1/12 | 0 | 1,098 s |
+| Qwen4 35B-A3B + MTP | off | 16/19 | 6/7 | 2/12 | 0 | **89 s** |
+
+With thinking off Qwen4 was by far the fastest but the least accurate (it missed one bug and flagged two
+correct samples); with thinking on it caught every bug with no false alarms, and its one miss was a reply
+that ended without a verdict. So for reviews, leave Qwen4's thinking on.
+
 ## Speed and VRAM
 
 Single request on the R9700: load checks when each model was added, or the average over a coding run.
@@ -107,6 +165,8 @@ Single request on the R9700: load checks when each model was added, or the avera
 | Nemotron 3.5 Bolt 74B-A9B "24GB" + DFlash | NVIDIA 2-bit | 131,072 | 30.1 GB | 74 prose / 122 code | |
 | Recursive Flint 40B-A2.5B | UD-Q4_K_XL | 65,536 | 26.2 GB | 74 | |
 | Muse-Glimmer 30B + DFlash 15 (300 W) | UD-Q4_K_XL | 49,152 | | 67.6 | 1,044 (9.7K-token prompt) |
+| Qwen4 35B-A3B + MTP 2 (b1404) | UD-Q4_K_XL, lookup table in RAM | 49,152 | 27.3 GB | 91 prose / 117 code | 2,422 (10K-token prompt) |
+| Qwen4 35B-A3B, no draft (b1404) | same | 49,152 | 26.0 GB | 67 | |
 | Qwen3.6 35B-A3B | UD-Q4_K_XL | 49,152 | | 65 | |
 | Muse-Glimmer 30B, no draft | UD-Q4_K_XL | 49,152 | | 31.6 | |
 | Qwen3.6 / Qwen3.8 27B | UD-Q4_K_XL | 49,152 | | 28 | |
@@ -171,6 +231,20 @@ The 16 GB card runs the small always-on services, measured 2026-10-27:
 | Reranker (port 9703) | Qwen3-Reranker-0.6B Q8_0 | about 1.4 GB | 30 documents reranked in 0.8 s |
 | Quick chat (port 9701) | Qwen3.5 9B UD-Q4_K_XL | | not benchmarked yet |
 
+## llama.cpp b1404 against b1359
+
+The router moved from b1359 to b1404 on 2026-12-10 (Qwen4 needs it). Same prompts on both builds,
+temperature 0, 3,000-token limit, on spare test routers, R9700:
+
+| Model | Prompt | b1359 | b1404 |
+|---|---|---|---|
+| Muse-Glimmer 30B + DFlash 15 | code | 78.7 tok/s | 85.0 tok/s (+8%) |
+| Muse-Glimmer 30B + DFlash 15 | prose | 54.6 tok/s | 62.2 tok/s (+14%) |
+| Nemotron 3.5 Bolt 74B-A9B "24GB" + DFlash 6 | code | 125.5 tok/s | 134.1 tok/s (+7%) |
+| Nemotron 3.5 Bolt 74B-A9B "24GB" + DFlash 6 | prose | 87.1 tok/s | 96.6 tok/s (+11%) |
+
+Every model on the router, the 9060 XT services and a tool call passed a check after the switch.
+
 ## Intel Arc Pro B60
 
 24 GB, PCIe 4.0 x8, 200 W limit, memory bandwidth 456 GB/s. llama.cpp SYCL build b12613, its own router on
@@ -197,7 +271,7 @@ The coding sets above have not been run on it yet.
   1,499 tok/s), and both passed an image test.
 - **Model swap:** 12-15 s on the live service.
 
-### Code review test
+### Code review test (B60)
 
 25 Python samples with known answers from the hard and basic sets: 12 have a bug (6 planted in reference
 solutions, 6 wrong answers models wrote in the hard set) and 13 are correct (6 reference solutions, 7 correct

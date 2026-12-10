@@ -10,9 +10,9 @@ The model gets the task and the code, not the tests, and must end with "VERDICT:
 Scored: right verdicts, bugs caught, false alarms (correct code marked FAIL), time and generation speed.
 
 Usage:
-  python3 review_eval.py --model review-qwen3.8 --out review.json
+  python3 review_eval.py --model main-qwen4 --out review.json
   python3 review_eval.py --url http://localhost:9704 --model review-qwen3.8 --out review-b60.json
-  python3 review_eval.py --model research-qwen3.6 --brief --out brief.json   # verdict-only prompt
+  python3 review_eval.py --model fast-qwen --brief --out brief.json          # verdict-only prompt
   python3 review_eval.py --check                                              # only re-check the samples
   python3 review_test.py --report review.json                                 # tables of a saved run
 
