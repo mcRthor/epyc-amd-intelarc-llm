@@ -52,8 +52,8 @@ Hard coding set: 7 Python tasks × 3 attempts, 309 hidden checks, run in a sandb
 | Qwen3.8 27B | UD-Q4_K_XL | 256/309 (82.8%) | 15/21 | 27.9 |
 | Nemotron 3.5 Lightning 30B-A3B | UD-Q4_K_XL | 178/309 (57.6%) | 5/21 | 107.2 |
 
-The Qwen 27B rows are from October 23; re-run on December 10 they scored 245 (Qwen3.6) and 266 (Qwen3.8),
-so a run can move by about 10%. Also measured:
+The Qwen 27B rows are from October 23; re-run on December 10 (newer llama.cpp build) they scored 245
+(Qwen3.6) and 266 (Qwen3.8), so compare models measured on the same day. Also measured:
 
 - **DFlash speculative decoding** doubles Glimmer's speed (31 → 60 tok/s), at the cost of longer answers
   that now and then don't finish.

@@ -10,8 +10,8 @@
 - `recipes/router.ini`: Qwen3.6 27B and Qwen3.8 27B taken off the R9700 router (Qwen3.8 stays on the B60),
   and Recursive Flint, Nemotron Super 49B and GLM-4.7-Flash (taken off on 2026-12-08); all five kept at the
   end, commented out.
-- `BENCHMARKS.md`: Qwen4 and fast-qwen on the hard set, the two Qwen 27Bs re-run (245 and 266; a run can move
-  by about 10%), Qwen4 speed and VRAM, new research test and R9700 review test sections, b1404 against b1359.
+- `BENCHMARKS.md`: Qwen4 and fast-qwen on the hard set, the two Qwen 27Bs re-run (245 and 266, against
+  278 and 256 in October), Qwen4 speed and VRAM, new research test and R9700 review test sections, b1404 against b1359.
 - `bench/research_test.py` (new): can a model research with a search tool and stick to the sources?
 - `bench/review_test.py`: the default writer is `main-qwen4` (was `research-qwen3.6`, no longer on the router);
   usage examples in `code_test.py` and `review_eval.py` name the current models.

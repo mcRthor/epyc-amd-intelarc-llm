@@ -30,8 +30,8 @@ The scripts expect this layout (change the paths at the top of each script and i
 ```
 
 1. **llama.cpp:** download a `ubuntu-rocm-gfx120X-x64` release from
-   [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm/releases) (b1404 or newer: `main-qwen4` needs it; b1404 is what runs here)
-   and unzip it into `~/locai/llama/bin/`. It bundles its own ROCm libraries; the scripts set
+   [lemonade-sdk/llamacpp-rocm](https://github.com/lemonade-sdk/llamacpp-rocm/releases) (b1404 or newer;
+   `main-qwen4` needs it, and b1404 is what runs here) and unzip it into `~/locai/llama/bin/`. It bundles its own ROCm libraries; the scripts set
    `LD_LIBRARY_PATH` to that folder.
 2. **API key:** `openssl rand -hex 32 > ~/locai/llama/api-key.txt && chmod 600 ~/locai/llama/api-key.txt`
 3. **Models:** download the GGUF files named in `router.ini` and the start scripts (Unsloth's `UD-Q4_K_XL`

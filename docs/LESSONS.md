@@ -82,8 +82,9 @@ Covered in [HARDWARE.md](HARDWARE.md); the short version:
   sampling, but 122/170 in another run with the same coding sampling: luck moved the score as much as the
   settings did. The hard set uses 3 attempts per task.
 - **Re-run the old models next to a new one.** On the same day as Qwen4, Qwen3.6 27B scored 245/309 against
-  278 seven weeks earlier, and Qwen3.8 27B 266 against 256: a whole run moved by 10% either way, more than
-  some gaps between models. Compare models measured together, not against an old table.
+  278 seven weeks earlier, and Qwen3.8 27B 266 against 256 (newer llama.cpp build, same tasks): up to 33
+  checks of difference, more than some gaps between models. Compare models measured together, not against
+  an old table.
 - **Separate "cut off" from "wrong".** An answer that hits the token limit scores 0 for a different reason
   than a wrong answer, and the fix is different (a larger limit or a reasoning budget).
 - **A shorter answer isn't a cheaper review.** Asking reviewers for a verdict only made them much

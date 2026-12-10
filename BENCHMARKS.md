@@ -80,15 +80,16 @@ Qwen3.8 1, Nemotron Super 1, Laguna S 1, Lightning 2; on December 10 Qwen3.6 35B
 answers re-run (22/27); the other 18 are from the first run. Without the re-run: 280/309. Every run from
 October 27 on used the new prompt; the Qwen 27B rows of October 23 did not, but they did not use `numpy`.
 
-⁵ Re-run on December 10 (llama.cpp b1404) next to Qwen4, same tasks and settings as the October 23 rows.
+⁵ Re-run on December 10 next to Qwen4: same tasks, sampling and thinking setting as the October 23 rows, but
+llama.cpp b1404 instead of b1350 and the prompt that says "use only the Python standard library" (⁴).
 Qwen3.6 27B went from 278 to 245, mostly on `eval_expr` (65/75 → 25/75, two of its answers didn't run);
-Qwen3.8 27B went from 256 to 266, mostly on `parse_csv_line` (34/51 → 49/51). A whole run can move by
-10% either way; compare models within one date rather than across dates.
+Qwen3.8 27B went from 256 to 266, mostly on `parse_csv_line` (34/51 → 49/51). Scores can move this much
+(up to 33 checks, 11%) between runs; compare models measured on the same day rather than across dates.
 
 **What it shows**
 
-- **Qwen4 35B-A3B is the best Qwen here and by far the fastest good scorer:** 271/309 in 151 s, at 120 tok/s
-  with its built-in MTP draft. The two Qwen 27Bs took 504-758 s on the same day for 245-266.
+- **Qwen4 35B-A3B was the best of the four Qwens run on December 10 and by far the fastest:** 271/309 in
+  151 s, at 120 tok/s with its built-in MTP draft. The two Qwen 27Bs took 504-758 s that day for 245-266.
 - **Flint scores like Glimmer in less than half the time.** Same 19/21 solved; 1,828 s against about 4,150 s.
 - **6-bit quants gave no clear gain** over 4-bit for Glimmer, Qwen3.6 and Qwen3.8, at 25-33% lower speed.
 - **Bolt "24GB" solves 19/21 at 100 tok/s** but sometimes loops on an edge-case checklist until the token
@@ -162,10 +163,10 @@ Single request on the R9700: load checks when each model was added, or the avera
 |---|---|---|---|---|---|
 | Nemotron 3.5 Lightning 30B-A3B | UD-Q4_K_XL | 49,152 | 24.2 GB | 110 | 3,600 |
 | Poolside Laguna XS 2.1 33B-A3B | Q4_K_M | 49,152 | 22.1 GB | 105 | 2,800 |
+| Qwen4 35B-A3B + MTP 2 (b1404) | UD-Q4_K_XL, lookup table in RAM | 49,152 | 27.3 GB | 91 prose / 117 code | 2,422 (10K-token prompt) |
 | Nemotron 3.5 Bolt 74B-A9B "24GB" + DFlash | NVIDIA 2-bit | 131,072 | 30.1 GB | 74 prose / 122 code | |
 | Recursive Flint 40B-A2.5B | UD-Q4_K_XL | 65,536 | 26.2 GB | 74 | |
 | Muse-Glimmer 30B + DFlash 15 (300 W) | UD-Q4_K_XL | 49,152 | | 67.6 | 1,044 (9.7K-token prompt) |
-| Qwen4 35B-A3B + MTP 2 (b1404) | UD-Q4_K_XL, lookup table in RAM | 49,152 | 27.3 GB | 91 prose / 117 code | 2,422 (10K-token prompt) |
 | Qwen4 35B-A3B, no draft (b1404) | same | 49,152 | 26.0 GB | 67 | |
 | Qwen3.6 35B-A3B | UD-Q4_K_XL | 49,152 | | 65 | |
 | Muse-Glimmer 30B, no draft | UD-Q4_K_XL | 49,152 | | 31.6 | |
