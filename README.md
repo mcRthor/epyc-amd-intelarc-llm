@@ -1,4 +1,4 @@
-# epyc-amd-llm
+# epyc-amd-intelarc-llm
 
 Local LLM server on a **Huananzhi H12D-8D** with an **AMD EPYC 7402** and two RDNA 4 Radeons: a
 **Radeon AI PRO R9700 32 GB** and an **RX 9060 XT 16 GB**, running llama.cpp on ROCm. Since 2026-11-21 an
